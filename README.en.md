@@ -2,9 +2,15 @@
 
 [中文](README.md) · [Operations guide](docs/运维.md) · [Data and privacy](docs/privacy.md) · [Security](SECURITY.md) · [Release status](docs/release-status.md)
 
+**Current version: [0.2.0 source candidate](src/console/VERSION)** · [Changelog](CHANGELOG.md)
+
 Virtual-lover is a local, single-user QQ companion with conversation, memory, and controlled interactions. The companion account only talks to the bound primary account in a direct conversation between friends. The optional office tools work on documents and spreadsheets in a dedicated directory.
 
-**This is source for review, not a signed or production-validated installer.** Evaluate it in an isolated environment with synthetic data. Do not overwrite an existing installation, sign in with a real QQ account, or roll back with an old ZIP.
+## Get the current source
+
+Use the [default `main` branch](https://github.com/m0shy/virtual-lover/tree/main) or [download the `main` source ZIP](https://github.com/m0shy/virtual-lover/archive/refs/heads/main.zip). The `v0.1.0` entry on the Releases page is a historical archive. Its installation instructions do not apply to current source.
+
+**The source ZIP is not a Windows installer.** There is no signed installer validated in a real deployment. Evaluate the source in an isolated environment with synthetic data. Do not overwrite an existing installation, sign in with a real QQ account, or roll back with an old ZIP.
 
 ## Before you start
 

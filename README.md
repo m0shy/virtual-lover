@@ -2,9 +2,15 @@
 
 [English](README.en.md) · [运维手册](docs/运维.md) · [数据与隐私](docs/privacy.md) · [安全边界](SECURITY.md) · [发布状态](docs/release-status.md)
 
+**当前版本：[0.2.0 源码候选](src/console/VERSION)** · [更新记录](CHANGELOG.md)
+
 Virtual-lover 是一个本机单用户的 QQ 陪伴程序。小号只与绑定的主号好友私聊，提供对话、记忆、人格和受控互动。轻办公可以读取专用目录里的文档和表格，并在本机确认后另存副本。
 
-**当前开放的是源码审查候选，不是已签名、已通过真实环境验收的安装包。** 先在隔离环境里用合成资料测试，不覆盖原安装，不登录真实 QQ，也不使用旧 ZIP 回退。
+## 获取当前源码
+
+从 [默认分支 `main`](https://github.com/m0shy/virtual-lover/tree/main) 获取当前源码，或[下载 `main` 的源码 ZIP](https://github.com/m0shy/virtual-lover/archive/refs/heads/main.zip)。Releases 页面上的 `v0.1.0` 是历史归档，旧安装说明不适用于当前源码。
+
+**源码 ZIP 不是 Windows 安装包。** 当前没有已签名且通过真实环境验收的安装包。请在独立环境中用合成资料测试，不覆盖原安装、不登录真实 QQ，也不用旧 ZIP 回退。
 
 ## 开始前
 
