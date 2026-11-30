@@ -1,0 +1,60 @@
+{
+  "_comment": "固定提交、审查补丁和完整摘要共同定义 vendor/verified。",
+  "format": 2,
+  "updated": "2026-11-29",
+  "components": [
+    {
+      "id": "astrbot_plugin_private_companion",
+      "role": "灵魂层：她的状态、关系、日程与主动消息",
+      "source": "https://github.com/menglimi/astrbot_plugin_private_companion",
+      "commit": "3c32c572020b5f06623d60525d332a423df1521c",
+      "patch": "astrbot_plugin_private_companion.patch",
+      "version": "7.3.0",
+      "sha256": "fc69276779f88d97b032586cc1efc40f37fec75fb7eb12c322bc1e38b8d1cef1",
+      "license": "AGPL-3.0"
+    },
+    {
+      "id": "astrbot_plugin_memory_companion",
+      "role": "记忆：长期记忆、历史整理与自然遗忘",
+      "source": "https://github.com/menglimi/astrbot_plugin_memory_companion",
+      "commit": "2f0a4a538c184b151c874009c47bc021816254e5",
+      "version": "2.6.8",
+      "sha256": "07d40797fbbd6d238f62a7f6677e513e1c2dd28027a52d32e0235454704089f5",
+      "license": "MIT"
+    },
+    {
+      "id": "astrbot_plugin_master_aware",
+      "role": "身份识别：认得出主人，请求模型前注入身份说明",
+      "source": "https://github.com/QuanWander/astrbot_plugin_master_aware",
+      "commit": "1e89b12dd939379adf17de73229dc571a62bc56f",
+      "version": "4.6.0",
+      "sha256": "98b99f813fe6831c66ac6310a4f83ca731b46ad15c38ca828725b0c702ffccdf",
+      "license": "MIT"
+    },
+    {
+      "id": "astrbot_plugin_anysearch",
+      "role": "联网搜索",
+      "source": "https://github.com/AgIzT/astrbot_plugin_anysearch",
+      "commit": "983a7acb2f6940ab441a521be684085e0913738e",
+      "patch": "astrbot_plugin_anysearch.patch",
+      "version": "v0.3",
+      "sha256": "92155197be1c5bac48b8986538c7847b6571176c9b7726658d69472d431a284c",
+      "license": "MIT"
+    },
+    {
+      "id": "@deepseek-ai/dsh",
+      "role": "历史可选安装包，保留来源校验。当前轻办公不启动通用 DeepSeek Harness",
+      "source": "npm:@deepseek-ai/dsh@0.2.2-rc.1",
+      "artifact": "dsh/deepseek-ai-dsh-0.2.2-rc.1.tgz",
+      "sha256": "ad21968aed0337a326b853507a23b30eacbbec4d67ab07f3b6fde69b75b19cd6",
+      "version": "0.2.2-rc.1",
+      "license": "MIT",
+      "optional": true
+    }
+  ],
+  "not_bundled": [
+    { "id": "AstrBot", "why": "官方镜像按 digest 钉版，安装时拉取，见 docker-compose.yml" },
+    { "id": "NapCat", "why": "官方镜像按 digest 钉版，安装时拉取，见 docker-compose.yml" },
+    { "id": "GPT-SoVITS v5", "why": "历史语音运行时，当前启动链不执行，见 docs/语音.md" }
+  ]
+}

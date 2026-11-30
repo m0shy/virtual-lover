@@ -1,0 +1,9 @@
+[run]
+source = src
+omit =
+    src/console/web/*
+
+[report]
+show_missing = True
+skip_empty = True
+fail_under = 70

@@ -1,0 +1,24 @@
+# 根上下文的控制台专用白名单，与 Dockerfile 的 COPY 同步。
+# 源码、node_modules、测试都不进镜像。
+*
+!scripts/
+scripts/*
+!scripts/model_policy.py
+!src/
+src/*
+!src/console/
+src/console/*
+!src/console/server.py
+!src/console/security.py
+!src/console/templates.py
+!src/console/extras.py
+!src/console/guard_probe.py
+!src/console/schemas.py
+!src/console/jobs.py
+!src/console/office_api.py
+!src/console/requirements.lock
+!src/console/upstream-versions.json
+!src/console/VERSION
+!src/console/web/
+src/console/web/*
+!src/console/web/dist/

@@ -1,0 +1,10 @@
+name: vl_dsh
+display_name: 只读轻办公
+short_desc: 仅限已绑定的 QQ 好友私聊，授权后查找、读取或计算专用目录内的文档和表格。
+desc: 只有四个只读工具；无通用命令、联网查找或文件写入。不默认授权 QQ；文件摘录可能进入对话使用的模型服务。
+help: 在「技能 & 市场 → 轻办公」显式授权。控制台可经口令确认另存副本。
+version: 0.4.0
+author: Virtual-lover
+astrbot_version: ">=4.20,<5"
+support_platforms:
+  - aiocqhttp

@@ -1,0 +1,33 @@
+# 仓库根作为构建上下文的只有管家镜像（docker/astrbot.Dockerfile）：它要带上捆绑的组件源码。
+# 控制台有 Dockerfile 专用白名单；维护镜像使用 ./scripts 作为上下文。
+# 规则自上而下匹配，后面的覆盖前面的；被排除的目录连同里面的内容一起排除。
+*
+!docker/
+docker/*
+!docker/astrbot-requirements.hashes
+!docker/pip-constraints.txt
+!docker/sync_plugins.py
+!docker/entrypoint.sh
+!scripts/
+scripts/*
+!scripts/component_integrity.py
+!scripts/startup_policy.py
+!scripts/model_policy.py
+!vendor/
+vendor/*
+!vendor/manifest.json
+!vendor/verified/
+vendor/verified/*
+!vendor/verified/plugins/
+!src/
+src/*
+!src/guard/
+!src/dsh/
+src/dsh/*
+!src/dsh/plugin/
+!src/qq_native/
+src/qq_native/*
+!src/qq_native/plugin/
+# 不过滤 verified 内的内容：构建内校验必须能看见所有实际输入。
+src/**/__pycache__
+src/**/*.pyc

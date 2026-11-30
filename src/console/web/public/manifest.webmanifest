@@ -1,0 +1,10 @@
+{
+  "name": "小窝总控 · 电子小生命",
+  "short_name": "小窝",
+  "description": "Virtual-lover 的本机控制台",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8fbff",
+  "theme_color": "#3b96d4",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

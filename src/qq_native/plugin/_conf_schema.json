@@ -1,0 +1,20 @@
+{
+  "enabled": {
+    "description": "启用 QQ 原生互动",
+    "type": "bool",
+    "default": true,
+    "hint": "关掉后五个互动工具都不再交给模型。只在主号私聊里生效这一点不受本开关影响（由安全守卫管）。"
+  },
+  "poke_cooldown_seconds": {
+    "description": "戳一戳的冷却（秒）",
+    "type": "int",
+    "default": 60,
+    "hint": "两次戳一戳之间至少隔这么久，免得戳个不停。冷却期内调用会如实告诉模型。"
+  },
+  "like_daily_cap": {
+    "description": "名片赞的每日上限（次）",
+    "type": "int",
+    "default": 20,
+    "hint": "单次点赞不超过 10，一天经这个工具赞出去的总次数不超过这里填的数（QQ 自己的名片赞每天也有上限）。"
+  }
+}

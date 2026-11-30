@@ -1,89 +1,156 @@
 name: virtual-lover
 
-# ================================================================
-# Virtual-lover 编排（v2：1 容器 + 1 进程）
-#   默认组（常驻）：heart（容器 vl-heart）—— QQ 协议端（OneBot v11，经反向 WS 连宿主机新栈）
-#   legacy 组（仅回退）：astrbot + etcd + minio + milvus
-#     v2 起大脑与记忆由宿主机 virtuallover 单进程承担（Python ≥3.11），
-#     旧五容器编排整体保留在 legacy profile 供 14 天回退窗口使用：
-#       启动回退栈：docker compose --profile legacy up -d
-#     日常 up/stop/ps 不带 --profile 时不会触碰 legacy 组的容器。
-#     ⚠ O10（2026-10-11）：legacy 组容器已实测停机（Exited）——旧 Milvus 库
-#     为空库（证明存档 backup/milvus_check_20261011205548.json（本机 gitignored，不在仓库），总行数 0），
-#     旧栈大脑/记忆已整体被新栈替代；三件套与 astrbot 的数据卷仍在 local/
-#     原位保留（冻结清单见 docs/回退.md），按需可随时以 legacy profile 拉起。
-#     分档回退 SOP（三件套档 / 整组档 + 计时预算）：docs/回退.md
-# 设计要点：
-#   - 容器名/网络为中性命名（vl-heart / vl-nerve）：仅命名层改动，数据卷
-#     （./local/napcat_data 等）原位不变，协议端登录态无缝衔接；
-#     ⚠ 镜像行保持上游官方名（法律红线，不中性化）
-#   - 协议端等待的反连已由迁移脚本改写指向宿主机新栈
-#     （ws://host.docker.internal:6199/ws）；legacy 组内的 astrbot 服务与
-#     etcd/minio/milvus 互相健康门控，全部开机自启（unless-stopped）——
-#     注意 unless-stopped 只对"被 up 过"的容器生效：legacy 组停机后日常
-#     up/stop 不会唤醒它们，这正是 O10 停机语义
-#   - 端口最小暴露：仅本机可访问；6199/19530/9091/9000/9001 纯内部通信，不发布
-#   - 日志轮转上限，防止长期运行撑爆磁盘
-#   - 个人数据全部落在 ./local/（.gitignore 忽略，绝不入库）
-#   - 镜像默认官方源；国内网络在 .env 里取消注释镜像源行即可整体切换
-# ================================================================
+# ======================================================================
+# Virtual-lover 编排：QQ、管家、控制台与隔离的轻办公桥。
+#
+#   astrbot   管家（AstrBot）：对话、人格、记忆、插件都在它这里
+#   console   统一控制台（本项目的 FastAPI 后端 + Vue 前端），入口 http://127.0.0.1:8080
+#   heart     QQ 协议端（NapCat），经内网反向 WebSocket 连 astrbot:6199
+#
+#
+# 约定：
+#   - 全栈不自启是设计选择：关机即全停，要用时双击 启动.bat。
+#   - 只发布总控的回环端口；上游管理 API 不向宿主机发布。
+#   - 用户数据全部在 ./data/（不入库）。备份、搬家只认这个目录。
+#   - 程序不放进 data/：捆绑的组件烤在管家镜像里，运行时对齐到 Docker 卷 vl-plugins（见下）。
+#   - 首次安装请运行 安装.bat：它会构建镜像、生成 data/ 的骨架、凭据和 QQ 接线配置，再启动本编排。
+# ======================================================================
 
-# 所有服务共用的日志轮转策略
 x-logging: &logging
   driver: json-file
   options:
     max-size: "10m"
     max-file: "3"
 
+x-python-base: &python-base ${PYTHON_IMAGE:-docker.io/library/python@sha256:807598ca5fc229ee3c3df79960185d05138befcd43ebc337d0a0ac3d19612285}
+x-pip-index: &pip-index ${PIP_INDEX:-https://pypi.org/simple}
+
 services:
   astrbot:
-    # legacy 组：v2 由 virtuallover 新栈替代，仅在回退窗口内启动（14 天）
-    profiles: ["legacy"]
-    # 钉具体版本：latest 的面板密码/配置行为跨版本会变（v4.25 起密码机制不同）
-    image: ${ASTRBOT_IMAGE:-docker.io/soulter/astrbot:v4.28.2}
-    container_name: astrbot
+    build:
+      # Only vendor/verified and the tracked image inputs enter this build context.
+      # 根目录的 .dockerignore 只放行镜像用得到的东西。
+      context: .
+      dockerfile: docker/astrbot.Dockerfile
+      args:
+        # AstrBot v4.29.1，digest 钉版。默认经 daocloud 镜像源；其它网络在 .env 里设
+        # ASTRBOT_IMAGE=docker.io/soulter/astrbot@sha256:<同一个 digest>
+        BASE: ${ASTRBOT_IMAGE:-m.daocloud.io/docker.io/soulter/astrbot@sha256:a140a326163ac5f82f62153f033cddeac74e38e4ee1809c6e333e950ff19edc4}
+        PIP_INDEX: *pip-index
+        VL_BUILD_ID: ${VL_BUILD_ID:-development}
+    # 停止时让管家走完它的收尾流程：停掉各组件、把配置写回磁盘、关数据库。要做到这一点有两处必须显式写：
+    #   stop_signal        AstrBot 只在收到 SIGINT（相当于 Ctrl+C）时才收尾。它不处理 Docker 默认的
+    #                      SIGTERM——进程是 1 号进程时这个信号被直接忽略，结果就是干等到宽限期被强杀。
+    #   stop_grace_period  收尾需要时间。不写就用引擎的默认宽限期，而这台机器上的 Docker 29 实测默认
+    #                      只有 1 秒（文档说的 10 秒并不成立）。
+    # 停止、备份、恢复都要经过这一步。
+    stop_signal: SIGINT
+    stop_grace_period: 30s
+    security_opt:
+      - no-new-privileges:true
+    # 面板初始密码由 安装.bat 生成并写进这个文件。文件不存在时 AstrBot 会自己随机生成一个，
+    # 但那样控制台就没有凭据可用了——所以不要删它；要重置见 docs/运维.md。
+    env_file:
+      - path: ./data/config/astrbot.env
+        required: false
     environment:
-      # 全新安装时的初始面板密码（setup.bat 生成并写入 .env）。
-      # 透传式写法：宿主未设置时容器内不出现该变量——不能用 ${VAR:-}，
-      # 那会注入空串，v4.28.2 对空/短密码直接抛错导致容器崩溃循环
-      - ASTRBOT_DASHBOARD_INITIAL_PASSWORD
-    ports:
-      - "127.0.0.1:6185:6185"   # 管理面板（仅本机；需手机访问时去掉前缀，注意改默认密码）
-      - "127.0.0.1:4141:4141"   # API聚合插件面板（插件启用后才有服务）
-      - "127.0.0.1:4100:4100"   # 主动消息插件管理端（同上）
-      - "127.0.0.1:5001:5000"   # 表情包插件管理后台（插件开启后才有服务）
-      # 6199 反向 WS 仅供协议端容器（vl-heart）内网反连，不发布到宿主机
+      - TZ=Asia/Shanghai
+      - ASTRBOT_DISABLE_METRICS=1
     volumes:
-      - ./local/astrbot_data:/AstrBot/data
-      - ./local/shared_plugin_data:/AstrBot/data/plugin_data
-      # 自研插件挂载行已随 O11 双份退役删除（2026-10-11）：仓库根 plugins/ 目录
-      # 整删（v1 插件源码，已 port-of-own 并入 virtuallover/soul 与 memory）。
-      # legacy 回退的 astrbot 仍可作大脑用，但三个自研插件不再随行——回退语义
-      # 与代价见 docs/回退.md §6（v2 记忆/情绪/日记不随回退迁回旧栈）。
-    restart: unless-stopped
+      - ./data/astrbot:/AstrBot/data
+      - ./data/.vl-maintenance:/vl/restore-status:ro
+      # 插件目录单独用 Docker 卷，盖住上面那个目录里的 plugins/。
+      # 这是性能上的硬要求：经 Windows 目录挂载读组件的几千个小文件，AstrBot 每次启动要多等
+      # 两分多钟；Docker 卷是容器里的本地盘，几乎不花时间。捆绑的组件由镜像的入口脚本在每次
+      # 启动时核验（docker/sync_plugins.py）；隔离副本和中断标记需保留，不用清卷排障。
+      - vl-plugins:/AstrBot/data/plugins
+    restart: "no"
     depends_on:
-      milvus:
-        condition: service_healthy
+      startup-check:
+        condition: service_completed_successfully
+    # 健康检查：管理面板的端口能应答才算健康（与启动器等管家就绪探的是同一个地址）。它只如实报告
+    # 状态——docker ps 里显示 healthy / unhealthy——不会触发重启：管家要走完自己的收尾流程，重启只由人来做。
+    # 启动后头几分钟不计数：要先对齐组件、加载插件。
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:6185/', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 180s
     logging: *logging
     networks:
       - vl-nerve
+      - vl-office
+
+  console:
+    build:
+      context: .
+      dockerfile: src/console/Dockerfile
+      args:
+        BASE: *python-base
+        PIP_INDEX: *pip-index
+        VL_BUILD_ID: ${VL_BUILD_ID:-development}
+    # 同管家：显式给收尾时间。镜像用 exec 启动 uvicorn，所以它收得到停止信号，通常一两秒就退出。
+    stop_grace_period: 15s
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    environment:
+      - TZ=Asia/Shanghai
+      # 容器里访问另外两个容器要走服务名
+      - VL_ASTRBOT_ADDR=http://astrbot:6185
+      - VL_NAPCAT_ADDR=http://heart:6099
+      - VL_CONSOLE_PORT=${VL_CONSOLE_PORT:-8080}
+    ports:
+      - "127.0.0.1:${VL_CONSOLE_PORT:-8080}:8080"
+    volumes:
+      # 控制台对用户数据只读，除了向导进度与自己的日志（这两处挂成目录，不挂单个文件）
+      - ./data/astrbot:/srv/data/astrbot:ro                       # 大脑与语音配置探针
+      - ./data/config:/srv/data/config                            # 面板凭据、访问口令（供已登录控制台修改口令）
+      - ./data/napcat_config:/srv/data/napcat_config:ro           # NapCat 的 WebUI 令牌（取二维码）
+      - ./data/logs:/srv/data/logs                                # 诊断屏的日志源 + 自身日志
+      - ./data/console:/srv/data/console                          # 向导进度
+      - ./data/.vl-maintenance:/vl/restore-status:ro
+      - ./data/astrbot/media:/srv/data/astrbot/media
+      # Dedicated test-chat upload directory; the rest of AstrBot data stays read-only.
+      - ./data/astrbot/temp:/srv/data/astrbot/temp
+    restart: "no"
+    # 健康检查：探控制台自己的 /api/console/healthz（不需要口令，只回 ok 与版本号）。与启动器探的是同一个
+    # 接口；同样只报告状态，不触发重启。
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/api/console/healthz', timeout=4)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    depends_on:
+      startup-check:
+        condition: service_completed_successfully
+      astrbot:
+        condition: service_started
+      office:
+        condition: service_started
+    logging: *logging
+    networks:
+      - vl-nerve
+      - vl-office
 
   heart:
-    image: ${NAPCAT_IMAGE:-docker.io/mlikiowa/napcat-docker:latest}
-    container_name: vl-heart
+    # NapCat 协议端，digest 钉版。大陆网络若拉不动，在 .env 里把 NAPCAT_IMAGE 设成镜像源前缀。
+    image: ${NAPCAT_IMAGE:-docker.io/mlikiowa/napcat-docker@sha256:696e9574a0f6fb2f86cbecba8a32048f2a5823117dc9b13c6c02637ad890fa8b}
+    security_opt:
+      - no-new-privileges:true
     environment:
       - NAPCAT_UID=1000
       - NAPCAT_GID=1000
-    ports:
-      # R7 中性端口（FUSION_SPEC §3.2）：宿主侧 61990 → 容器 6099——6099 是上游协议端文档默认端口，扫端口指纹即可识别产品；换到 61990 后端口表不再暴露上游名。容器内与 healthcheck（http://localhost:6099）不变。
-      - "127.0.0.1:61990:6099"   # 协议端 WebUI：扫码登录（仅本机浏览器访问）
     volumes:
-      - ./local/napcat_data:/app/.config/QQ
-      - ./local/napcat_config:/app/napcat/config     # 框架配置持久化（WebUI token、反向 WS）
-    # v2 起不再挂载 shared_plugin_data / astrbot 插件目录：媒体转存与表情包
-    # 均由宿主机新栈以 base64 经 WS 直发（协议端 file.ts 支持），按路径读文件
-    # 的旧通道已随 legacy 组一并退场。
-    restart: unless-stopped
+      - ./data/napcat_data:/app/.config/QQ          # QQ 登录态
+      - ./data/napcat_config:/app/napcat/config     # 协议端配置（含 安装.bat 预置的 QQ 接线）
+    restart: "no"
+    depends_on:
+      startup-check:
+        condition: service_completed_successfully
     healthcheck:
       test: ["CMD", "curl", "-sf", "-o", "/dev/null", "http://localhost:6099"]
       interval: 30s
@@ -94,82 +161,88 @@ services:
     networks:
       - vl-nerve
 
-  # ---------------- Milvus 记忆库三件套（legacy：仅回退模式） ----------------
-  etcd:
-    profiles: ["legacy"]
-    container_name: milvus-etcd
-    image: ${ETCD_IMAGE:-quay.io/coreos/etcd:v3.5.18}
-    environment:
-      - ETCD_AUTO_COMPACTION_MODE=revision
-      - ETCD_AUTO_COMPACTION_RETENTION=1000
-      - ETCD_QUOTA_BACKEND_BYTES=4294967296
-      - ETCD_SNAPSHOT_COUNT=50000
-    volumes:
-      - ./local/milvus/volumes/etcd:/etcd
-    command: etcd -advertise-client-urls=http://etcd:2379 -listen-client-urls http://0.0.0.0:2379 --data-dir /etcd
-    restart: unless-stopped
-    healthcheck:
-      test: ["CMD", "etcdctl", "endpoint", "health"]
-      interval: 30s
-      timeout: 20s
-      retries: 3
-      start_period: 30s
-    logging: *logging
-    networks:
-      - vl-nerve
-
-  minio:
-    profiles: ["legacy"]
-    container_name: milvus-minio
-    image: ${MINIO_IMAGE:-docker.io/minio/minio:RELEASE.2024-12-18T13-15-44Z}
-    environment:
-      MINIO_ACCESS_KEY: ${MINIO_ACCESS_KEY:-minioadmin}
-      MINIO_SECRET_KEY: ${MINIO_SECRET_KEY:-minioadmin}
-    volumes:
-      - ./local/milvus/volumes/minio:/minio_data
-    command: minio server /minio_data --console-address ":9001"
-    restart: unless-stopped
-    # 9000/9001 不发布到宿主机（容器内互访即可）；需要 MinIO 控制台排障时
-    # 临时加回 ports 并用 127.0.0.1:9001:9001，用完移除
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
-      interval: 30s
-      timeout: 20s
-      retries: 3
-      start_period: 30s
-    logging: *logging
-    networks:
-      - vl-nerve
-
-  milvus:
-    profiles: ["legacy"]
-    container_name: milvus-standalone
-    image: ${MILVUS_IMAGE:-docker.io/milvusdb/milvus:v2.6.2}
-    command: ["milvus", "run", "standalone"]
+  office:
+    build:
+      context: ./src/dsh
+      args:
+        BASE: *python-base
+        VL_BUILD_ID: ${VL_BUILD_ID:-development}
+    read_only: true
+    restart: "no"
+    pids_limit: 32
+    mem_limit: 384m
+    cap_drop: [ALL]
     security_opt:
-      - seccomp:unconfined
-    environment:
-      ETCD_ENDPOINTS: etcd:2379
-      MINIO_ADDRESS: minio:9000
-      MQ_TYPE: woodpecker
+      - no-new-privileges:true
     volumes:
-      - ./local/milvus/volumes/milvus:/var/lib/milvus
-    restart: unless-stopped
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:9091/healthz"]
-      interval: 30s
-      start_period: 90s
-      timeout: 20s
-      retries: 3
+      - ./data/office:/vl/office:ro
+      - ./data/office/_virtual_lover_out:/vl/office/_virtual_lover_out
+      - ./data/config/office:/vl/office-config:ro
+      - ./data/.vl-maintenance:/vl/restore-status:ro
     depends_on:
-      etcd:
-        condition: service_healthy
-      minio:
-        condition: service_healthy
-    logging: *logging
+      startup-check:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-B", "-c", "import socket; socket.create_connection(('127.0.0.1',6197), timeout=4).close()"]
+      interval: 10s
+      timeout: 6s
+      retries: 3
     networks:
-      - vl-nerve
+      - vl-office
+    logging: *logging
+
+  tools:
+    # 维护命令的运行环境：安装前的初始化、备份、恢复（scripts/ 下的脚本）。
+    # 不在日常启动范围内（tools profile），由 安装.bat / 备份.bat / 恢复.bat 用
+    #   docker compose run --rm --no-deps -T tools <脚本名>
+    # 调起。这样用户不必为了安装和备份在本机装 Python。
+    build:
+      context: ./scripts
+      dockerfile: Dockerfile
+      args:
+        BASE: *python-base
+        PIP_INDEX: *pip-index
+        VL_BUILD_ID: ${VL_BUILD_ID:-development}
+    profiles: ["tools"]
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    environment:
+      - TZ=Asia/Shanghai
+      # 输出经 docker compose run 送回 cmd 窗口（代码页 936），所以按 GBK 编码中文
+      - PYTHONIOENCODING=gbk:replace
+    volumes:
+      - ./data:/vl/data
+      - ./backups:/vl/backups
+      # 已装的组件在 Docker 卷里而不在 data/ 里；备份时只读它，列一份组件清单附在备份里
+      - vl-plugins:/vl/plugins:ro
+    network_mode: none
+    logging: *logging
+
+  startup-check:
+    # Same candidate image as tools, but cannot write data, use the network, or open the plugin volume.
+    image: ${COMPOSE_PROJECT_NAME:-virtual-lover}-tools
+    pull_policy: never
+    command: ["startup_policy.py"]
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    volumes:
+      - ./data:/vl/data:ro
+    network_mode: none
+    restart: "no"
+    logging: *logging
+
+# 捆绑组件的运行卷，同时保留隔离副本和中断标记。不得以清卷代替故障诊断。
+volumes:
+  vl-plugins:
+    labels:
+      org.virtual-lover.owner: ${VL_PROJECT_OWNER:-}
 
 networks:
-  vl-nerve:
-    name: vl-nerve
+  vl-nerve: {}
+  vl-office:
+    internal: true

@@ -1,0 +1,7 @@
+{
+  "office_read_token": {
+    "description": "Office protocol read-only credential",
+    "type": "string",
+    "default": ""
+  }
+}

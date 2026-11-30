@@ -1,0 +1,31 @@
+# 行尾与文本规范化：锁定当前健康状态，避免跨平台/编辑器行尾漂移
+* text=auto
+
+# Windows 批处理必须 CRLF（cmd 的 goto/标签对 LF 有历史性怪癖）
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Shell 与 PowerShell 统一 LF
+*.sh text eol=lf
+*.ps1 text eol=lf
+.githooks/* text eol=lf
+*.svg text eol=lf
+
+# 随镜像走的文件统一 LF：Dockerfile 的续行符对 CRLF 敏感；组件源码在镜像里按内容算摘要，
+# 各机器检出得到的字节一致，摘要才一致（否则换台机器就多一次「已更新」）
+Dockerfile text eol=lf
+*.Dockerfile text eol=lf
+docker-compose.yml text eol=lf
+docker/** text eol=lf
+src/dsh/** text eol=lf
+src/guard/** text eol=lf
+vendor/patches/*.patch text eol=lf
+src/console/web/** text eol=lf
+
+# 二进制与模型文件不做行尾处理
+*.png binary
+*.jpg binary
+*.gif binary
+*.wav binary
+*.ckpt binary
+*.pth binary

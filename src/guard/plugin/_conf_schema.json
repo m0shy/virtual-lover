@@ -1,0 +1,37 @@
+{
+  "bot_qq": {
+    "description": "伴生体的 QQ 号（小号）",
+    "type": "string",
+    "default": "",
+    "hint": "伴生体用来登录 QQ 的那个号。和主号都填了以后，它才只会回复主号的私聊；没填的时候它不回复任何人。"
+  },
+  "master_qq": {
+    "description": "主人的 QQ 号（主号）",
+    "type": "string",
+    "default": "",
+    "hint": "只回复这个号发来的私聊消息。"
+  },
+  "allow_proactive_tools": {
+    "type": "bool",
+    "default": false,
+    "description": "允许主动发消息与定时任务工具（send_message_to_user / future_task）",
+    "hint": "默认关闭，仅被动回复主号。开启后仍受第一道出站守卫限制，只允许发给主号。"
+  },
+  "proactive_quiet_hours": {
+    "type": "string",
+    "default": "23:00-08:00",
+    "description": "主动消息免打扰时段",
+    "hint": "格式 23:00-08:00；在这个时段里，交给模型的主动消息工具会被临时拿掉。留空表示不设免打扰。"
+  },
+  "defaults_version": {
+    "description": "内部字段，不要手改",
+    "type": "string",
+    "default": "",
+    "hint": "旧版已完成记录。迁移不会重置已完成的设置。"
+  },
+  "defaults_steps": {
+    "description": "内部字段：默认设置分项迁移记录",
+    "type": "list",
+    "default": []
+  }
+}

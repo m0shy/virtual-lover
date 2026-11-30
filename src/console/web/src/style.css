@@ -1,0 +1,186 @@
+/* ═══ 设计系统 v7「晴空轻玻璃 · NapCat × AstrBot 轻盈风」
+   灵感：NapCat 的通透云雾光晕 + 软毛玻璃卡片 + 灵动短杠菜单，融合 AstrBot 的清爽天蓝与大留白。
+   彻底去掉医院监控/政务后台的沉重硬边框，支持一键切换亮色与柔和夜色。 ═══ */
+:root {
+  --fs-0: 12px; --fs-1: 13px; --fs-2: 14px; --fs-3: 16px;
+  --fs-4: 18px; --fs-5: 22px; --fs-6: 28px;
+  --sp-0: 4px; --sp-1: 8px; --sp-2: 12px; --sp-3: 16px;
+  --sp-4: 24px; --sp-5: 32px; --sp-6: 44px; --sp-7: 56px;
+
+  /* 晴空亮色：极净柔白 × 晴空天蓝 × 淡星紫雾光 */
+  --bg: #f8fbff;
+  --bg-deep: #eef4fb;
+  --surface: rgba(255, 255, 255, 0.80);
+  --surface-solid: #ffffff;
+  --surface-2: rgba(241, 246, 252, 0.82);
+  --surface-tint: rgba(235, 246, 255, 0.72);
+  --glass: rgba(255, 255, 255, 0.78);
+  --glass-strong: rgba(255, 255, 255, 0.92);
+  --glass-border: rgba(255, 255, 255, 0.94);
+  --line: #e5edf5;
+  --line-soft: rgba(214, 228, 242, 0.68);
+
+  --text: #1e293b;
+  --text-dim: #52647a;
+  --text-faint: #6b7d93;
+
+  /* 轻快晴蓝 → 星云蓝紫 */
+  --accent: #3b96d4;
+  --accent-main: #58b0ed;
+  --accent-deep: #2977b3;
+  --accent-purple: #818cf8;
+  --accent-soft: rgba(59, 150, 212, 0.11);
+  --accent-ring: rgba(59, 150, 212, 0.24);
+  --accent-line: rgba(59, 150, 212, 0.42);          /* 选中 / 当前项的描边 */
+  --bubble-line: rgba(110, 142, 240, 0.34);         /* 她说的话那种气泡的描边：比选中态更淡的雾蓝 */
+  --grad-accent: linear-gradient(120deg, #3b96d4 0%, #6a8cf0 56%, #9b82f3 100%);
+  --grad-btn: linear-gradient(135deg, #54b2f0, #3b96d4 56%, #6e8ef0);
+  --grad-tint: linear-gradient(155deg, rgba(235, 247, 255, 0.84), rgba(242, 243, 255, 0.72));
+
+  --ok: #22a06b;
+  --ok-soft: rgba(34, 160, 107, 0.11);
+  --ok-line: rgba(34, 160, 107, 0.34);              /* 语义色的描边：徽章和状态卡用，底色配对应的 *-soft */
+  --warn: #d4891c;
+  --warn-soft: rgba(212, 137, 28, 0.12);
+  --warn-line: rgba(212, 137, 28, 0.32);
+  --bad: #e05668;
+  --bad-soft: rgba(224, 86, 104, 0.11);
+  --bad-line: rgba(224, 86, 104, 0.34);
+  --ink-on-accent: #ffffff;
+
+  /* NapCat 风格的大圆角 + 柔和空气阴影 */
+  --r-s: 12px; --r-m: 18px; --r-l: 22px; --r-xl: 28px; --r-p: 999px;
+  --shadow-1: 0 4px 22px -8px rgba(72, 118, 170, 0.11), 0 1px 3px rgba(72, 118, 170, 0.04);
+  --shadow-2: 0 12px 32px -12px rgba(64, 112, 172, 0.18), 0 2px 8px -2px rgba(64, 112, 172, 0.06);
+  --shadow-3: 0 20px 50px -16px rgba(48, 86, 138, 0.24);
+  --dur-1: 160ms; --dur-2: 260ms;
+  --ease: cubic-bezier(0.22, 0.8, 0.32, 1);
+
+  --font-voice: "LXGW WenKai", "Kaiti SC", "KaiTi", "STKaiti", Georgia, serif;
+  --font-her: var(--font-voice);
+  --font-mono: "JetBrains Mono", "Cascadia Mono", Consolas, ui-monospace, monospace;
+  font-family: "Quicksand", "Nunito", "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  font-size: var(--fs-2);
+  color-scheme: light;
+}
+
+/* 柔和夜空暗色主题（点侧栏左下角「切换主题」即时生效） */
+html.dark {
+  --bg: #121722;
+  --bg-deep: #182030;
+  --surface: rgba(26, 34, 48, 0.80);
+  --surface-solid: #1b2434;
+  --surface-2: rgba(34, 45, 64, 0.78);
+  --surface-tint: rgba(40, 62, 88, 0.56);
+  --glass: rgba(26, 35, 50, 0.78);
+  --glass-strong: rgba(24, 33, 47, 0.94);
+  --glass-border: rgba(88, 116, 152, 0.24);
+  --line: rgba(112, 140, 176, 0.22);
+  --line-soft: rgba(112, 140, 176, 0.15);
+
+  --text: #edf3fa;
+  --text-dim: #a8bad0;
+  --text-faint: #8498b2;
+
+  --accent: #63b5f0;
+  --accent-main: #7ec4f6;
+  --accent-deep: #9ad2fa;
+  --accent-soft: rgba(99, 181, 240, 0.16);
+  --accent-line: rgba(99, 181, 240, 0.52);
+  --bubble-line: rgba(129, 140, 248, 0.36);
+  --grad-tint: linear-gradient(155deg, rgba(36, 56, 82, 0.78), rgba(44, 46, 76, 0.68));
+  /* 夜色里底色暗，描边要更实一点才看得出来 */
+  --ok-line: rgba(34, 160, 107, 0.48);
+  --warn-line: rgba(212, 137, 28, 0.46);
+  --bad-line: rgba(224, 86, 104, 0.48);
+  --shadow-1: 0 6px 24px -10px rgba(0, 0, 0, 0.42);
+  --shadow-2: 0 14px 36px -12px rgba(0, 0, 0, 0.55);
+  --shadow-3: 0 22px 54px -16px rgba(0, 0, 0, 0.68);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; margin: 0; }
+
+/* NapCat 式云雾双光晕画布（晴空蓝 × 淡星紫，轻盈通透无压迫感） */
+body {
+  color: var(--text);
+  background:
+    radial-gradient(860px 640px at 8% 4%, rgba(148, 214, 255, 0.36), transparent 62%),
+    radial-gradient(840px 640px at 94% 92%, rgba(198, 192, 255, 0.34), transparent 60%),
+    radial-gradient(540px 420px at 78% 12%, rgba(204, 240, 255, 0.28), transparent 58%),
+    linear-gradient(168deg, #fafcff 0%, #f5f9ff 52%, #f6f6ff 100%);
+  background-attachment: fixed;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  letter-spacing: 0.015em;
+}
+html.dark body {
+  background:
+    radial-gradient(860px 640px at 8% 4%, rgba(56, 136, 206, 0.22), transparent 62%),
+    radial-gradient(840px 640px at 94% 92%, rgba(124, 108, 224, 0.20), transparent 60%),
+    linear-gradient(168deg, #101520 0%, #131a27 55%, #151828 100%);
+}
+
+a { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* 表单里的两种文字，夜色下也要看得清：
+   占位提示统一用淡字色（浏览器默认的那一档在暗底上偏暗）；
+   下拉列表的选项给不透明的底色和正文色——原生弹层不吃卡片那种半透明背景，不写死的话，
+   各浏览器的默认底色和继承来的文字色对不上，夜色下整列选项会糊成一片。 */
+::placeholder { color: var(--text-faint); opacity: 1; }
+select option { background: var(--surface-solid); color: var(--text); }
+::-webkit-scrollbar { width: 7px; height: 7px; }
+::-webkit-scrollbar-thumb { background: rgba(138, 178, 218, 0.45); border-radius: var(--r-p); }
+::-webkit-scrollbar-thumb:hover { background: rgba(92, 152, 212, 0.7); }
+::-webkit-scrollbar-track { background: transparent; }
+::selection { background: rgba(90, 172, 236, 0.22); }
+
+.grad-text {
+  background: var(--grad-accent);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: transparent;
+}
+
+.voice-say, .her-say, .her-text { font-family: var(--font-voice); }
+
+@keyframes breathe { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+@keyframes rise { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: none; } }
+@keyframes floaty { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+
+.l-band { display: flex; flex-direction: column; gap: var(--sp-4); min-height: calc(100vh - 150px); }
+.l-band > .grow { flex: 1; }
+.l-work { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: var(--sp-4);
+  min-height: calc(100vh - 150px); align-items: start; }
+@media (max-width: 900px) { .l-work { grid-template-columns: 1fr; } }
+.l-table { display: flex; flex-direction: column; gap: var(--sp-3); min-height: calc(100vh - 150px); }
+.l-table > .grow { flex: 1; }
+.l-table > .grow:only-child, .l-band > .grow:only-child {
+  display: flex; flex-direction: column; justify-content: center;
+}
+
+.stagger > * { animation: rise 280ms var(--ease) both; }
+.stagger > *:nth-child(1) { animation-delay: 0ms; }
+.stagger > *:nth-child(2) { animation-delay: 40ms; }
+.stagger > *:nth-child(3) { animation-delay: 80ms; }
+.stagger > *:nth-child(4) { animation-delay: 120ms; }
+.stagger > *:nth-child(5) { animation-delay: 160ms; }
+.stagger > *:nth-child(6) { animation-delay: 200ms; }
+.stagger > *:nth-child(n+7) { animation-delay: 240ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* 可访问性：键盘焦点清晰、尊重系统的减少动态效果偏好 */
+:focus-visible { outline: 2px solid var(--accent-main); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+
+
+/* 可访问性：键盘焦点清晰、尊重系统的减少动态效果偏好 */
+:focus-visible { outline: 2px solid var(--accent-main); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}

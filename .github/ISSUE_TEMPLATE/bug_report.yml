@@ -1,0 +1,29 @@
+name: Bug report / 缺陷报告
+description: Report a reproducible problem without sharing private data.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This issue is public. Do not post credentials, QQ numbers, personas, logs from live sessions, screenshots with personal information, or backups. Report security vulnerabilities privately using SECURITY.md.
+        这是公开页面。不要提交 API Key、QQ 账户、私有人设、真实聊天和日志、登录二维码或备份。漏洞请私下报告。
+  - type: input
+    id: revision
+    attributes:
+      label: Revision and environment / 版本与环境
+      placeholder: Commit or build ID, OS, Docker version
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Expected and actual behavior / 预期与实际表现
+      description: Describe the first failing step and how to reproduce it using synthetic data.
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy / 隐私确认
+      options:
+        - label: I have removed all private information. / 我已移除全部私密信息。
+          required: true

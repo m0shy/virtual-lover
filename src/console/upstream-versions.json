@@ -1,0 +1,26 @@
+{
+  "_说明": "上游组件版本与核验记录。升级前先在本文件登记，再改 docker-compose / vendor 并跑 scripts/check_upstream.py。",
+  "checked_at": "2026-11-29",
+  "astrbot": {
+    "pinned": "4.29.1",
+    "pinned_image": "soulter/astrbot@sha256:a140a326163ac5f82f62153f033cddeac74e38e4ee1809c6e333e950ff19edc4",
+    "latest_known": "4.30.0-beta.2",
+    "latest_known_at": "2026-11-26",
+    "note": "4.30.0-beta.2 涉及对话数据库、Agent 配置和会话设置迁移；只允许在数据副本上试迁移，稳定版发布前不升生产。4.29.1 旧版另有公开 issue #8627（Computer Use/未认证 Webhook RCE 链）与 #10669（certifi/pip 证书信任版本）；升级或启用相关能力前必须复核。"
+  },
+  "dsh": {
+    "pinned": "0.2.2-rc.1",
+    "latest_known": "0.2.2-rc.5",
+    "latest_known_at": "2026-11-18",
+    "note": "仅记录历史归档；不作为轻办公运行时，不在新版安装流程中执行。"
+  },
+  "napcat": {
+    "pinned_image": "mlikiowa/napcat-docker@sha256:696e9574a0f6fb2f86cbecba8a32048f2a5823117dc9b13c6c02637ad890fa8b",
+    "note": "NapCat 没有 GitHub Release 页，按镜像 digest 和上游提交跟踪。"
+  },
+  "python": {
+    "pinned": "3.11.18-slim (linux/amd64)",
+    "pinned_image": "library/python@sha256:807598ca5fc229ee3c3df79960185d05138befcd43ebc337d0a0ac3d19612285",
+    "source": "https://github.com/docker-library/repo-info/blob/master/repos/python/remote/3.11-slim.md"
+  }
+}

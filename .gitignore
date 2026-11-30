@@ -1,43 +1,91 @@
-# ============ 私人数据 —— 绝不提交 ============
-# 聊天记录、人格、API Key、QQ 登录态、记忆向量库全部在这里
-local/
+# ======================================================================
+# Virtual-lover 的 git 忽略规则。三类东西不入库：用户数据、第三方组件本体、开发缓存。
+# ======================================================================
 
-# 备份目录
-backup/
+# ---- 用户数据：聊天记录、记忆、人格、API Key、QQ 登录态全在这里 ----
+/data/
+/backups/
+/release/
+napcat_data/
+napcat_config/
 
-# 环境变量（可能含密钥）
+# ---- 本机环境变量（可能含密钥或个人镜像源设置）----
 .env
 .env.*
-!.env.example
+*.env
+!/.env.example
+*.local
+*.local.*
+.npmrc
+.pypirc
+.netrc
+credentials.json
+secrets.json
+secrets.yml
+secrets.yaml
+console.json
+cmd_config.json
+webui.json
+onebot11*.json
+bind.json
+personas.json
+persona.json
+*.pem
+*.key
+*.pfx
+*.p12
+*.kdbx
+*.vlbak
+*.zip
+*.7z
+*.rar
+*.tar
+*.tgz
+*.tar.gz
 
-# 数据库/模型文件防手滑（排障时拷出来即被忽略）
+# 防手滑：排障时拷出来的数据库与模型权重
 *.db
 *.sqlite
 *.sqlite3
 *.ckpt
 *.pth
-
-# ============ 语音引擎本地部署 ============
-# 体积巨大（数 GB），且含个人训练的音色模型，不入库
-# voice-engine/ 为融合改名后的标准目录名（原 GPT-SoVITS-Inference/ 同义），
-# 两条都保留：改名前的旧目录名与新目录名都永不入库
-GPT-SoVITS-*/
-voice-engine/
-
-# ============ 本地大脑模型文件 ============
-# GGUF 权重数 GB 且属个人部署产物，绝不入库（local-brain-*.gguf 等）
 *.gguf
 
-# ============ 工具与临时文件 ============
+# ---- 第三方组件本体（可复现源是 vendor/manifest.json，它入库）----
+/vendor/*
+!/vendor/manifest.json
+!/vendor/README.md
+!/vendor/patches/
+
+# ---- 本地安装的大型第三方程序：不是产品组成的一部分 ----
+# 语音引擎（数 GB，含用户自己训练的音色）
+/GPT-SoVITS-*/
+# 上游源码参考克隆
+/research/
+
+# ---- 开发缓存与临时文件 ----
 __pycache__/
 *.pyc
+.coverage
+.coverage.*
 .zcode/
+.agents/
+.codex/
+.aws/
+.ssh/
+.venv/
+.pytest_cache/
+.ruff_cache/
+node_modules/
+test-results/
+playwright-report/
 *.log
 tmp/
 Thumbs.db
 .DS_Store
-.pytest_cache/
-
-# 临时工作文件（含上游逆向产物，绝不入库）
-.tmp_*
+# Git Bash 里误把 ">nul" 重定向写成的文件
 nul
+# 内部审查文档：含本机路径和未公开的问题细节，不进仓库
+/docs-review/
+/docs/交付说明-*.md
+/docs/安全修补验收*.md

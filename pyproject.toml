@@ -1,0 +1,10 @@
+# 开发工具配置。产品运行不需要它；只有提交代码时（.githooks/pre-commit）和 CI 会用到。
+[tool.ruff]
+line-length = 120
+# 只检查自己写的代码：用户数据、第三方组件本体、本地安装的引擎、上游参考克隆都不扫。
+extend-exclude = ["data", "vendor", "GPT-SoVITS-v5", "research", "backups", "release", "tmp",
+                  "src/console/web"]
+
+[tool.ruff.lint]
+select = ['E', 'F', 'W', 'I']
+ignore = ['E501']

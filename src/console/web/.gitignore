@@ -1,0 +1,6 @@
+# 依赖与构建中间物（dist 不在此列：构建产物随仓库提交，自托管用户不需要 Node）
+node_modules/
+test-results/
+playwright-report/
+*.local
+.zcode/
