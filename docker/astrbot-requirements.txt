@@ -31,4 +31,4 @@ numpy>=1.26
 jsonschema>=4.20
 
 # ---- astrbot_plugin_anysearch ----
-aiohttp>=3.9
+aiohttp>=3.14.5
