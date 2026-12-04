@@ -5,7 +5,7 @@
 # 重新解析时必须同时满足 AstrBot 核心约束（例如 mcp<2），不得绕过。
 
 # ---- astrbot_plugin_private_companion ----
-Pillow>=12,<15
+Pillow>=13.0.0,<15
 lunardate>=0.2
 regex>=2024.11.6
 PyMuPDF>=1.24
