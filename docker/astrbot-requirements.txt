@@ -6,7 +6,7 @@
 
 # ---- astrbot_plugin_private_companion ----
 Pillow>=12,<15
-lunardate>=0.2
+lunardate>=0.3.1
 regex>=2024.11.6
 PyMuPDF>=1.24
 python-docx>=1.1
