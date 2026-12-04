@@ -2,7 +2,7 @@
 ruff>=0.12,<1.0
 # 宿主机上的单元测试要用（tests/test_console_security.py、tests/test_console_guard.py 会在本机
 # 直接把控制台后端跑起来，用 TestClient 调它的接口）。
-fastapi==0.163.1
+fastapi==0.165.0
 httpx==0.28.1
 websockets>=13
 # Companion default tests import the pinned upstream segmentation module.
